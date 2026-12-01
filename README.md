@@ -128,6 +128,19 @@ Manuscript/src/tables/
 
 Os arquivos gerados localmente podem ser diferentes dos arquivos originalmente disponibilizados pelos autores, devido às análises e correções realizadas durante a reprodução.
 
+## Documentação do seminário
+
+Os documentos complementares estão disponíveis em `docs/`:
+
+- [Relatório do seminário](docs/01_relatorio_seminario.md)
+- [Metodologia e experimentos](docs/02_metodologia_e_experimentos.md)
+- [Análise comparativa](docs/03_analise_comparativa.md)
+- [Proposta de aplicação no Grupo 1](docs/04_proposta_grupo1.md)
+- [Limitações e trabalhos futuros](docs/05_limitacoes_e_trabalhos_futuros.md)
+
+O registro técnico da reprodução está disponível em
+[REGISTRO_REPRODUCAO.md](REGISTRO_REPRODUCAO.md).
+
 ## Créditos
 
 Código e estrutura original desenvolvidos por Federico Tartarini e Stefano Schiavon, disponibilizados no repositório original do artigo.

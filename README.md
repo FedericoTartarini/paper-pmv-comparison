@@ -1,8 +1,10 @@
 # Comparação entre os modelos PMV e PMV com efeito de resfriamento (PMVCE)
 
-Este repositório contém o código, os dados e os resultados utilizados na análise comparativa dos modelos de conforto térmico PMV, conforme a ISO 7730:2005, e PMV com Cooling Effect (PMVCE), conforme a ASHRAE 55:2023.
+Este repositório reúne o código, os dados, as análises e os resultados utilizados no estudo comparativo dos modelos de conforto térmico PMV, conforme a ISO 7730:2005, e PMV com *Cooling Effect* (PMVCE), conforme a ASHRAE 55:2023.
 
 O trabalho tem como objetivo avaliar a capacidade desses modelos de estimar a sensação térmica dos ocupantes em ambientes reais, utilizando dados da **ASHRAE Global Thermal Comfort Database II**.
+
+Este repositório também contém a documentação complementar desenvolvida durante o seminário acadêmico, incluindo a metodologia de reprodução, a análise dos resultados, uma proposta de aplicação no Grupo 1 e as limitações identificadas.
 
 ## Referência do artigo
 
@@ -11,6 +13,7 @@ TARTARINI, Federico; SCHIAVON, Stefano. *Comparative analysis of PMV Models accu
 DOI: https://doi.org/10.1016/j.buildenv.2025.112766
 
 **Repositório original dos autores:**
+
 https://github.com/FedericoTartarini/paper-pmv-comparison
 
 Este trabalho parte do código disponibilizado pelos autores. As alterações locais realizadas para execução, análise e geração de resultados devem ser consideradas em conjunto com a implementação original.
@@ -27,10 +30,17 @@ Este trabalho parte do código disponibilizado pelos autores. As alterações lo
 │       ├── figures/
 │       ├── tables/
 │       └── sections/
+├── docs/
+│   ├── 01_relatorio_seminario.md
+│   ├── 02_metodologia_e_experimentos.md
+│   ├── 03_analise_comparativa.md
+│   ├── 04_proposta_grupo1.md
+│   └── 05_limitacoes_e_trabalhos_futuros.md
 ├── main.py
 ├── Pipfile
 ├── Pipfile.lock
-└── README.md
+├── README.md
+└── REGISTRO_REPRODUCAO.md
 ```
 
 ### Principais arquivos
@@ -40,14 +50,21 @@ Este trabalho parte do código disponibilizado pelos autores. As alterações lo
 - `db_metadata.csv`: metadados associados à base de dados.
 - `main.py`: implementação dos modelos, processamento dos dados, análises e geração de gráficos.
 - `Pipfile` e `Pipfile.lock`: definição das dependências e versões registradas do ambiente Python.
+- `REGISTRO_REPRODUCAO.md`: registro técnico das etapas, verificações e alterações realizadas durante a reprodução.
+- `docs/`: documentação complementar do seminário.
 
 ## Ambiente de execução
 
-O projeto utiliza Python 3.10.
+O ambiente utilizado na reprodução local foi configurado com:
 
-As dependências estão descritas no `Pipfile` e as versões resolvidas estão registradas no `Pipfile.lock`.
+- Sistema operacional: Linux Mint 22;
+- Python: 3.10.22;
+- Ambiente virtual: `.venv-paper310`;
+- Biblioteca `pythermalcomfort`: versão 2.8.1.
 
-Para instalar as dependências com Pipenv, utilize:
+As dependências do projeto estão descritas no `Pipfile`, enquanto as versões resolvidas estão registradas no `Pipfile.lock`.
+
+Para instalar as dependências com Pipenv:
 
 ```bash
 pip install pipenv
@@ -55,7 +72,7 @@ pipenv install --ignore-pipfile
 pipenv shell
 ```
 
-Caso utilize um ambiente virtual Python convencional, instale as dependências conforme o `Pipfile` e utilize a versão de Python indicada pelo projeto.
+Caso utilize um ambiente virtual Python convencional, instale as dependências conforme os arquivos de configuração do projeto.
 
 **Observação sobre as dependências:** o artigo menciona `pythermalcomfort` 2.8.1 na metodologia, enquanto o arquivo `Pipfile.lock` registra uma versão diferente. Essa diferença deve ser considerada ao tentar reproduzir exatamente os resultados publicados.
 
@@ -81,14 +98,17 @@ A função `importing_filtering_processing()` permite carregar os dados já proc
 
 **Atenção:** o processamento pode atualizar arquivos locais, incluindo o conjunto de dados processado e arquivos auxiliares do manuscrito. Recomenda-se manter cópias de segurança antes de executá-lo.
 
-## Análises realizadas
+## Análises e experimentos realizados
 
-O estudo compara os resultados dos modelos PMV e PMVCE considerando diferentes condições de análise:
+A reprodução local considerou cinco cenários experimentais:
 
-- Base completa;
-- Velocidade do ar igual ou superior a 0,2 m/s;
-- Registros com medições de velocidade do ar em três alturas;
-- Subconjunto filtrado considerando os limites de PMV e sensação térmica observada.
+| Experimento | Critério | Registros |
+|---|---|---:|
+| E1 | Base completa | 49.245 |
+| E2 | Velocidade do ar ≥ 0,2 m/s | 15.324 |
+| E3 | Velocidade do ar ≥ 0,2 m/s e medições em três alturas | 3.059 |
+| E4 | \|PMV\| ≤ 1,5 e \|TSV\| ≤ 1,5 | 35.741 |
+| E5 | \|PMV\| ≤ 0,5 | 25.206 |
 
 Entre as análises implementadas estão:
 
@@ -102,15 +122,32 @@ Entre as análises implementadas estão:
 
 ## Resultados e interpretação
 
-Os resultados obtidos mostram diferenças entre os modelos, mas não indicam superioridade absoluta de um deles em todas as métricas.
+Na reprodução local, os resultados de acurácia dos modelos nos três primeiros cenários foram:
 
-Na análise realizada:
+| Cenário | PMV | PMVCE |
+|---|---:|---:|
+| E1 – Base completa | 32,01% | 34,10% |
+| E2 – Velocidade ≥ 0,2 m/s | 31,97% | 34,76% |
+| E3 – Três alturas | 30,08% | 31,28% |
 
-- O PMVCE apresentou F1 micro superior ao PMV nos quatro cenários avaliados.
-- O PMV apresentou F1 macro superior nos quatro cenários.
+Na análise das métricas F1:
+
+- O PMVCE apresentou F1 micro superior ao PMV nos quatro cenários comparados.
+- O PMV apresentou F1 macro superior nos quatro cenários comparados.
 - O F1 weighted apresentou resultados dependentes do cenário analisado.
 
 Esses resultados demonstram a importância de considerar diferentes métricas e a distribuição das classes ao avaliar a capacidade preditiva dos modelos.
+
+Os resultados da reprodução devem ser interpretados considerando as condições do ambiente computacional, as versões das dependências e os critérios de filtragem utilizados.
+
+## Alterações realizadas na reprodução
+
+Durante a execução e a análise do código, foram identificados e corrigidos dois pontos em `main.py`:
+
+1. Na função `plot_stacked_bar_predictions_ts`, foi corrigido o uso do conjunto de dados global `df`, substituindo-o pelo parâmetro `data_` recebido pela função. Isso permite que as análises utilizem corretamente os subconjuntos filtrados.
+2. Na função `plot_bias_distribution_by_variable_binned`, a chamada de `plt.savefig()` foi posicionada antes de `plt.show()`, incluindo `bbox_inches="tight"`, para preservar corretamente os gráficos gerados.
+
+As alterações tiveram como objetivo corrigir o comportamento da execução e da geração de figuras, sem modificar intencionalmente as equações dos modelos.
 
 ## Figuras e tabelas
 
@@ -132,14 +169,13 @@ Os arquivos gerados localmente podem ser diferentes dos arquivos originalmente d
 
 Os documentos complementares estão disponíveis em `docs/`:
 
-- [Relatório do seminário](docs/01_relatorio_seminario.md)
-- [Metodologia e experimentos](docs/02_metodologia_e_experimentos.md)
-- [Análise comparativa](docs/03_analise_comparativa.md)
-- [Proposta de aplicação no Grupo 1](docs/04_proposta_grupo1.md)
-- [Limitações e trabalhos futuros](docs/05_limitacoes_e_trabalhos_futuros.md)
+1. [Relatório do seminário](docs/01_relatorio_seminario.md)
+2. [Metodologia e experimentos](docs/02_metodologia_e_experimentos.md)
+3. [Análise comparativa](docs/03_analise_comparativa.md)
+4. [Proposta de aplicação no Grupo 1](docs/04_proposta_grupo1.md)
+5. [Limitações e trabalhos futuros](docs/05_limitacoes_e_trabalhos_futuros.md)
 
-O registro técnico da reprodução está disponível em
-[REGISTRO_REPRODUCAO.md](REGISTRO_REPRODUCAO.md).
+O registro técnico da reprodução está disponível em [REGISTRO_REPRODUCAO.md](REGISTRO_REPRODUCAO.md).
 
 ## Créditos
 
